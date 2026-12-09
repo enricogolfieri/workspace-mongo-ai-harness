@@ -19,7 +19,7 @@ die() { echo "Error: $*" >&2; exit 1; }
 
 usage() {
   cat <<EOF
-Usage: $0 [--target cursor|claude|opencode|codex|all] [--force]
+Usage: $0 [--target cursor|claude|opencode|codex|copilot|all] [--force]
 
 Merge Glean and DevProd MCP servers into installed harness configs.
 Existing files are parsed; missing server names are injected. Other MCP
@@ -62,7 +62,7 @@ install_one() {
 SELECTED=()
 if [[ -n "${TARGET}" && "${TARGET}" != "all" ]]; then
   mongoai_harness_mcp_file "${TARGET}" >/dev/null || \
-    die "Unknown target '${TARGET}'. Use cursor, claude, opencode, codex, or all."
+    die "Unknown target '${TARGET}'. Use cursor, claude, opencode, codex, copilot, or all."
   if ! mongoai_harness_is_installed "${TARGET}"; then
     echo "Skipping ${TARGET}: not installed (no MCP config written)" >&2
     exit 0

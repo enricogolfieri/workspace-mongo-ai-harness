@@ -66,6 +66,13 @@ def opencode_remote(spec: dict[str, Any]) -> dict[str, Any]:
     return {"type": "remote", "url": url, "enabled": True}
 
 
+def copilot_remote(spec: dict[str, Any]) -> dict[str, Any]:
+    url = spec.get("url")
+    if not url:
+        raise SystemExit("catalog entry missing url")
+    return {"type": "http", "url": url, "tools": ["*"]}
+
+
 def merge_json_file(
     path: Path,
     key: str,
@@ -132,7 +139,9 @@ def merge_toml_file(
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--harness", required=True, choices=["cursor", "claude", "opencode", "codex"])
+    p.add_argument(
+        "--harness", required=True, choices=["cursor", "claude", "opencode", "codex", "copilot"]
+    )
     p.add_argument("--file", required=True)
     p.add_argument("--catalog", required=True)
     p.add_argument("--force", action="store_true")
@@ -145,6 +154,8 @@ def main() -> int:
         added, skipped = merge_json_file(dest, "mcpServers", catalog, identity, args.force)
     elif args.harness == "opencode":
         added, skipped = merge_json_file(dest, "mcp", catalog, opencode_remote, args.force)
+    elif args.harness == "copilot":
+        added, skipped = merge_json_file(dest, "mcpServers", catalog, copilot_remote, args.force)
     else:
         added, skipped = merge_toml_file(dest, catalog, args.force)
 

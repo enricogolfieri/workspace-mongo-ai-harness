@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Harness probes. Source this file; do not mkdir; do not hit the network.
-# Installed means a real binary/app, not "config dir exists".
+# Installed means a binary/app, or an existing Copilot SDK session profile.
 
 mongoai_all_harnesses() {
-  printf '%s\n' cursor claude opencode codex
+  printf '%s\n' cursor claude opencode codex copilot
 }
 
 mongoai_harness_is_installed() {
@@ -23,6 +23,10 @@ mongoai_harness_is_installed() {
     codex)
       command -v codex >/dev/null 2>&1
       ;;
+    copilot)
+      command -v copilot >/dev/null 2>&1 || \
+        [[ -d "${COPILOT_HOME:-$HOME/.copilot}/session-state" ]]
+      ;;
     *)
       return 1
       ;;
@@ -35,6 +39,7 @@ mongoai_harness_skills_dir() {
     claude) printf '%s/skills\n' "${CLAUDE_HOME:-$HOME/.claude}" ;;
     opencode) printf '%s/skills\n' "${OPENCODE_HOME:-$HOME/.config/opencode}" ;;
     codex) printf '%s\n' "${CODEX_SKILLS:-$HOME/.agents/skills}" ;;
+    copilot) printf '%s/skills\n' "${COPILOT_HOME:-$HOME/.copilot}" ;;
     *) return 1 ;;
   esac
 }
@@ -45,6 +50,7 @@ mongoai_harness_display_name() {
     claude) printf '%s\n' "Claude Code" ;;
     opencode) printf '%s\n' OpenCode ;;
     codex) printf '%s\n' Codex ;;
+    copilot) printf '%s\n' "GitHub Copilot" ;;
     *) printf '%s\n' "$1" ;;
   esac
 }
@@ -57,6 +63,7 @@ mongoai_harness_mcp_file() {
     claude) printf '%s\n' "${HOME}/.claude.json" ;;
     opencode) printf '%s/opencode.json\n' "${OPENCODE_HOME:-$HOME/.config/opencode}" ;;
     codex) printf '%s/config.toml\n' "${CODEX_HOME:-$HOME/.codex}" ;;
+    copilot) printf '%s/mcp-config.json\n' "${COPILOT_HOME:-$HOME/.copilot}" ;;
     *) return 1 ;;
   esac
 }
@@ -69,7 +76,7 @@ mongoai_detect_installed() {
   if [[ -n "${MONGO_HARNESS_TARGETS:-}" ]]; then
     IFS=',' read -r -a allowed <<< "${MONGO_HARNESS_TARGETS}"
   fi
-  for name in cursor claude opencode codex; do
+  for name in cursor claude opencode codex copilot; do
     mongoai_harness_is_installed "${name}" || continue
     if ((${#allowed[@]})); then
       local ok=0

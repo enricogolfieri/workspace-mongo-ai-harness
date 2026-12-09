@@ -19,7 +19,7 @@ die() { echo "Error: $*" >&2; exit 1; }
 
 usage() {
   cat <<EOF
-Usage: $0 [--quick|--force] [--target cursor|claude|opencode|codex|all]
+Usage: $0 [--quick|--force] [--target cursor|claude|opencode|codex|copilot|all]
 
 Symlink skills into installed AI harnesses only. Never creates a harness home
 for a tool that is not installed.
@@ -138,7 +138,7 @@ sync_one_harness() {
 SELECTED=()
 if [[ -n "${TARGET}" && "${TARGET}" != "all" ]]; then
   mongoai_harness_skills_dir "${TARGET}" >/dev/null || \
-    die "Unknown target '${TARGET}'. Use cursor, claude, opencode, codex, or all."
+    die "Unknown target '${TARGET}'. Use cursor, claude, opencode, codex, copilot, or all."
   if ! mongoai_harness_is_installed "${TARGET}"; then
     echo "Skipping ${TARGET}: not installed (install with mongo-install-harness ${TARGET})" >&2
     exit 0

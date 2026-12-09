@@ -43,6 +43,9 @@ _mongoai_installed_csv() {
   if (( $+commands[codex] )) && _mongoai_maybe codex; then
     h+=(codex)
   fi
+  if { (( $+commands[copilot] )) || [[ -d "${COPILOT_HOME:-$HOME/.copilot}/session-state" ]]; } && _mongoai_maybe copilot; then
+    h+=(copilot)
+  fi
   print -r -- ${(j:,:)h}
 }
 

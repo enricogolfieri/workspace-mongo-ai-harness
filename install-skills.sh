@@ -5,14 +5,14 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 
 usage() {
   cat <<EOF
-Usage: $0 [--target cursor|claude|opencode|codex|all]
+Usage: $0 [--target cursor|claude|opencode|codex|copilot|all]
 
 Link skills into installed AI harnesses (Cursor, Claude Code, OpenCode, Codex).
-A harness is skipped unless its binary is on PATH (or Cursor AppImage exists).
+A harness needs its binary on PATH, a Cursor AppImage, or a Copilot SDK profile.
 --target filters the installed set; it never creates dirs for a missing tool.
 
 Options:
-  --target cursor|claude|opencode|codex|all
+  --target cursor|claude|opencode|codex|copilot|all
   -h, --help
 
 Environment:
@@ -20,6 +20,7 @@ Environment:
   CLAUDE_HOME    default ~/.claude
   OPENCODE_HOME  default ~/.config/opencode
   CODEX_SKILLS   default ~/.agents/skills
+  COPILOT_HOME   default ~/.copilot
   MONGO_HARNESS_TARGETS  comma list to filter detection (e.g. cursor,claude)
 EOF
   exit 0
@@ -34,8 +35,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ "${TARGET}" =~ ^(cursor|claude|opencode|codex|all)$ ]] || {
-  echo "Error: Invalid target '${TARGET}'. Use cursor, claude, opencode, codex, or all." >&2
+[[ "${TARGET}" =~ ^(cursor|claude|opencode|codex|copilot|all)$ ]] || {
+  echo "Error: Invalid target '${TARGET}'. Use cursor, claude, opencode, codex, copilot, or all." >&2
   exit 1
 }
 

@@ -25,6 +25,7 @@ It never downloads or installs harness tools — you do that explicitly with `mo
 ```zsh
 mongo-install-skills                  # link skills for every installed harness
 mongo-install-skills --target claude  # link only if claude is installed
+mongo-install-skills --target copilot # link for Copilot CLI or an existing SDK profile
 mongo-install-mcp                     # inject Glean + DevProd MCP into configs
 mongo-install-mcp --target claude
 mongo-install-mcp --force             # replace existing glean/devprod servers
@@ -33,8 +34,9 @@ mongo-install-harness cursor --desktop
 mongo-install-harness all             # update + skills + MCP for installed tools
 ```
 
-`--target`: `cursor` / `claude` / `opencode` / `codex` / `all`. `all` only
-touches already-installed harnesses; name a tool explicitly to install a new one.
+Skill and MCP `--target`: `cursor` / `claude` / `opencode` / `codex` / `copilot` / `all`.
+`all` only touches already-installed harnesses. Harness installation supports
+Cursor, Claude Code, OpenCode, and Codex; Copilot installation is managed separately.
 
 ## Standalone (no Antigen)
 
@@ -54,6 +56,11 @@ bash install-harness.sh # install all supported harnesses, then skills + MCP
 | Claude Code | `claude` | `~/.claude/skills` | `mongo-install-harness claude` |
 | OpenCode | `opencode` | `~/.config/opencode/skills` | `mongo-install-harness opencode` |
 | Codex | `codex` | `~/.agents/skills` | `mongo-install-harness codex` |
+| GitHub Copilot | `copilot` | `~/.copilot/skills` | [Install separately](https://docs.github.com/en/copilot/get-started/cli-quickstart) |
+
+Copilot is detected from the `copilot` command or an existing
+`${COPILOT_HOME:-$HOME/.copilot}/session-state` directory created by the SDK
+(including VS Code SDK sessions). An empty Copilot config directory is not enough.
 
 Official Linux installers (run by hand if preferred):
 
@@ -71,6 +78,7 @@ Official Linux installers (run by hand if preferred):
 | `OPENCODE_HOME` | `~/.config/opencode` | OpenCode home; MCP in `opencode.json` |
 | `CODEX_SKILLS` | `~/.agents/skills` | Codex user skills dir |
 | `CODEX_HOME` | `~/.codex` | Codex config home; MCP in `config.toml` |
+| `COPILOT_HOME` | `~/.copilot` | Copilot skills and SDK profile home; CLI MCP in `mcp-config.json` |
 | `MONGO_HARNESS_AUTO_LINK=0` | — | Disable skill auto-sync on plugin load |
 | `MONGO_HARNESS_TARGETS` | — | Comma list to filter detection (e.g. `cursor,claude`) |
 
@@ -97,3 +105,13 @@ Official Linux installers (run by hand if preferred):
 | Claude Code | `~/.claude.json` | `mcpServers.<name>` |
 | OpenCode | `~/.config/opencode/opencode.json` | `mcp.<name> = {type, url, enabled}` |
 | Codex | `~/.codex/config.toml` | `[mcp_servers.<name>]` with `url` |
+| GitHub Copilot CLI | `~/.copilot/mcp-config.json` | `mcpServers.<name> = {type: "http", url, tools: ["*"]}` |
+
+Copilot skills are shared with VS Code; the MCP file above configures the CLI,
+not VS Code's MCP servers.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
