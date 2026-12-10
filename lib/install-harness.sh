@@ -98,6 +98,8 @@ install_opencode() {
     return 0
   fi
   run_vendor "OpenCode" "https://opencode.ai/install" bash
+  # Install the Grove Gateway plugin for OpenCode, note this will fail if gh is not installed or authenticated
+  gh api repos/10gen/grove-gateway-opencode-plugin/contents/install.sh -H "Accept: application/vnd.github.raw" | bash
   ensure_local_bin_on_path
 }
 
